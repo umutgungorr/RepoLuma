@@ -1,0 +1,50 @@
+name: Report a detection problem
+description: Show a false positive or a missed match with a small, fictional example.
+title: "[Detection] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. Use invented text, generic paths and dummy values.
+        Do not post credentials, private repositories or full scan logs.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What happened?
+      options:
+        - A harmless example was flagged
+        - A finding was missed
+        - The report pointed to the wrong file or line
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where did you see it?
+      options:
+        - CLI scan or watch
+        - Local browser folder check
+        - Public GitHub review
+        - Paste protection
+        - Git hook
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Smallest example that reproduces the problem
+      description: Include the file type and only the lines needed to reproduce the result. Replace all private data.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Actual and expected result
+      description: Include the rule name if available. Why should this example behave differently?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: RepoLuma version or commit, OS, Node.js or browser version

@@ -2,7 +2,16 @@
 
 RepoLuma, indirdiğin dosyaları ve ZIP arşivlerini içlerindeki kodu çalıştırmadan inceler. Kurulum sırasında devreye girebilecek komutları, olası API anahtarlarını ve hem ortam değişkenlerine erişen hem de ağ isteği yapan dosyaları gösterir.
 
-[English](README.md) · [ZIP indir](https://github.com/umutgungorr/RepoLuma/archive/refs/heads/main.zip) · [MIT lisansı](LICENSE)
+[Canlı demo](https://umutgungorr.github.io/RepoLuma/) · [ZIP indir](https://github.com/umutgungorr/RepoLuma/archive/refs/heads/main.zip) · [English](README.md) · [MIT lisansı](LICENSE)
+
+<a href="https://umutgungorr.github.io/RepoLuma/#results">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/report-tr-dark.png">
+    <img src="assets/report-tr.png" width="760" alt="Kurgusal weather-kit projesinde package.json içindeki kurulum betiği ve setup.js içindeki ortam değişkeni ve ağ erişimi.">
+  </picture>
+</a>
+
+Bu örnekte `postinstall` komutu `setup.js` dosyasını çağırıyor. Dosyada hem ortam değişkeni hem de ağ isteği geçtiği için ilk bakılacak yer, isteğin hangi verileri nereye gönderdiği.
 
 ## İlk tarama
 
@@ -66,13 +75,6 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Herkese açık bir GitHub projesi için `sahip/depo` yazıp **İncele** düğmesine bas. Bu işlem depo adını ve Git nesnelerinin kimliklerini GitHub API’ye iletir. Oturum çerezi veya erişim anahtarı göndermez. Anonim istek kotası dolduğunda inceleme yarıda kalabilir.
 
-<details>
-<summary>Uygulamadaki örnek raporu göster</summary>
-
-![Kurgusal weather-kit projesinde package.json içindeki kurulum betiği ve setup.js içindeki ortam değişkeni ve ağ erişimi gösteriliyor.](assets/report-tr.png)
-
-</details>
-
 ### GitHub’a yapıştırırken kontrol et
 
 1. Chrome’da `chrome://extensions` veya Edge’de `edge://extensions` sayfasını aç.
@@ -111,3 +113,9 @@ Komut satırı aracı Git verilerini, bazı medya dosyalarını ve geçici indir
 Yerel taramalar dosyaları yüklemez. Raporlarda eşleşen anahtarın değeri yerine dosya yolu ve bulgu türü görünür. Dosya yolları özel bilgiler içerebilir. Raporu paylaşmadan önce kontrol et. Bir anahtar açığa çıktıysa sağlayıcının panelinden iptal edip yenisini oluştur.
 
 </details>
+
+## Katkıda bulun
+
+Kaçırılan veya yanlış verilen bir uyarı için [örnek bildir](https://github.com/umutgungorr/RepoLuma/issues/new?template=detection.yml). Sorunu yeniden oluşturacak kadar kısa, kurgusal bir örnek kullan. Gerçek anahtar ve özel dosya paylaşma.
+
+Testleri Git kurulu bir bilgisayarda RepoLuma klasöründen `npm test` ile çalıştırabilirsin.

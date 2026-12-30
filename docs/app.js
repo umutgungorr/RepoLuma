@@ -44,7 +44,9 @@ const labels={
  copy:['Raporu kopyala','Copy report'], copied:['Kopyalandı','Copied'], copyFail:['Kopyalanamadı. Tarayıcı iznini kontrol et.','Copy failed. Check browser permission.'],
  invalid:['Yalnızca sahip/depo veya https://github.com/sahip/depo biçiminde açık depo adresi gir.','Use a public owner/repo or https://github.com/owner/repo address only.'],
  missing:['Depo bulunamadı veya herkese açık değil.','Repository not found or not public.'],
- limit:['GitHub erişimi sınırladı. Daha sonra tekrar dene.','GitHub restricted access. Try again later.'],
+ limit:extension
+   ? ['GitHub erişimi sınırladı. Örnek raporu açabilir veya daha sonra tekrar deneyebilirsin.','GitHub restricted access. Open the sample report or try again later.']
+   : ['GitHub erişimi sınırladı. Örnek raporu açabilir veya “Klasörümü çevrimdışı tara” seçeneğini kullanabilirsin.','GitHub restricted access. Open the sample report or choose “Check my folder offline”.'],
  empty:['Okunabilecek bir commit bulunamadı.','No readable commit found.'],
  networkError:['GitHub yanıtı alınamadı. Bağlantıyı ve depo adresini kontrol et.','Could not read GitHub data. Check the connection and repository address.'],
  size:['Dosya listesi bu inceleme için çok büyük.','File tree too large for this review.'],

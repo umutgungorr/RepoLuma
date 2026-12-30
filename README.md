@@ -1,12 +1,39 @@
-# RepoLuma
+<h1 align="center">
+  <img src="docs/icons/128.png" width="38" height="38" alt="" align="absmiddle">
+  RepoLuma
+</h1>
 
-RepoLuma checks downloaded code before you run it. It scans files, folders and ZIP archives locally for npm install scripts, possible API keys and signs that a file reads environment variables and makes network requests.
+<p align="center">
+  Scan folders and ZIPs for install scripts and possible secrets without running the code.
+</p>
 
-[Türkçe kullanım kılavuzu](KURULUM.md) · [Download ZIP](https://github.com/umutgungorr/RepoLuma/archive/refs/heads/main.zip) · [MIT license](LICENSE)
+<p align="center">
+  <strong><a href="https://umutgungorr.github.io/RepoLuma/">Try the demo</a></strong> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="https://github.com/umutgungorr/RepoLuma/archive/refs/heads/main.zip">Download ZIP</a> ·
+  <a href="KURULUM.md">Türkçe</a>
+</p>
 
-## Try it
+<p align="center">
+  <a href="https://github.com/umutgungorr/RepoLuma/actions/workflows/test.yml"><img src="https://github.com/umutgungorr/RepoLuma/actions/workflows/test.yml/badge.svg?branch=main" alt="Tests on main"></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/Node.js-22.15%2B-365b44" alt="Node.js 22.15 or later"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-475987" alt="MIT license"></a>
+</p>
 
-Use Node.js 22.15 or later. There are no packages to install.
+<p align="center">
+  <a href="https://umutgungorr.github.io/RepoLuma/#results">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/report-en-dark.png">
+      <img src="assets/report-en.png" width="760" alt="Sample report for a fictional npm package. RepoLuma flags an install script in package.json and environment access alongside networking in setup.js.">
+    </picture>
+  </a>
+</p>
+
+In the [sample project](https://umutgungorr.github.io/RepoLuma/#results), `postinstall` calls `setup.js`. That file mentions both an environment variable and a network request. The next question is **what does the request actually send?** RepoLuma tells you where to look. The match alone cannot establish a leak.
+
+## Quick start
+
+[Open the browser demo](https://umutgungorr.github.io/RepoLuma/) for a sample report or a public GitHub review. To inspect a ZIP, use the CLI with Node.js 22.15 or later. It has no runtime dependencies.
 
 ```sh
 git clone https://github.com/umutgungorr/RepoLuma.git
@@ -14,18 +41,18 @@ cd RepoLuma
 node cli.cjs scan tests/guard.test.cjs
 ```
 
-The last command scans one of RepoLuma’s own tests. Expect two findings and exit code `1`.
+The first scan uses a test file included in this repository. Expect exit code `1` and two findings.
 
 ```text
 [network] guard.test.cjs:18
 [pipe] guard.test.cjs:31
 ```
 
-On [line 31](tests/guard.test.cjs#L31), the flagged command is a string in a test. RepoLuma reads the text without executing it. A match alone cannot tell you whether a command runs or a key leaves your machine.
+Look at [line 31](tests/guard.test.cjs#L31). The flagged command is a string in a test. Comments and examples can trigger the same rules as executable code.
 
-## Check a download
+## Scan your own files
 
-Keep RepoLuma separate from the project you’re inspecting. Run these commands from the RepoLuma directory, replacing the paths with your own.
+Keep RepoLuma separate from the project you’re reviewing. Run these commands from the RepoLuma directory with your own paths.
 
 ```sh
 node cli.cjs scan ../download.zip
@@ -33,61 +60,83 @@ node cli.cjs scan ../my-project --json
 node cli.cjs watch ../incoming
 ```
 
-`watch` scans once, then checks for changes three seconds after each pass. Leave the terminal open and press Ctrl+C to stop. It does not pause an installation. Run a fresh scan before you install or build.
+On Windows, double-click **Tara.cmd** for one scan or **Izle.cmd** to watch a folder. Both prompt for a path in Turkish. The CLI also accepts `--tr`.
 
-On Windows, double-click **Tara.cmd** to scan once or **Izle.cmd** to watch a folder. Both prompt for a path in Turkish. The CLI also accepts `--tr`.
+| Finding | What to check |
+| --- | --- |
+| `hook` or `lockHook` | Read the npm install script and the file it calls. A lockfile can flag a package before you install it. |
+| `network` | Check the destination and payload of the request. Does it include anything read from the environment? |
+| `pipe` | Read the downloaded script before passing it to a shell. |
+| `secret` | Remove the value before sharing. Revoke and replace any key already exposed. |
+| `binary` | Verify the origin of the compiled file. RepoLuma cannot inspect its behavior. |
 
-### Read a finding
+**Watch mode** checks for changes three seconds after each pass. Stop it with Ctrl+C. It cannot pause installation or prevent execution. For a build, run a fresh scan first.
 
-If you see `[hook] download.zip!/package/package.json:4`, open the manifest inside the archive at line 4. Look up the command in `scripts` and read the file it calls. For example, if `postinstall` calls `setup.js`, check which environment variables that file reads and where any requests go.
+## Use in a build
 
-The CLI reads supported ZIP entries in memory. It also checks installed files under `node_modules`, external package sources and the first install-script flag in each supported npm lockfile. It never fetches missing dependencies or queries a vulnerability database.
-
-### Use the result in a build
-
-To stop a shell script when a scan finds something or cannot finish, put this before the build step in a trusted script.
+Put this in a trusted shell script before the build step. It stops on findings and on incomplete scans.
 
 ```sh
 node /tools/RepoLuma/cli.cjs scan ./incoming || exit $?
 ```
 
-| Exit code | Meaning |
+| Exit | Meaning |
 | --- | --- |
-| `0` | No rule matched within the scan’s scope. This does not establish safety. |
-| `1` | Review the reported findings. |
-| `2` | The scan was incomplete or the input was invalid. Check the reported paths and limits. |
+| `0` | No rule matched in the scanned files. This does not guarantee safety. |
+| `1` | Findings need review. |
+| `2` | The scan was incomplete or the input was invalid. |
 
 ## Browser and Git
 
-**Browser.** Open `docs/index.html` locally in Chrome or Edge. Choose **Check my folder offline** to inspect local files. For a public GitHub repository, enter `owner/repo` and click **Review**. Only the remote review contacts GitHub. It sends the repository name and object IDs without a token or cookies. Anonymous API limits apply.
-
 <details>
-<summary>See the built-in sample report</summary>
+<summary><strong>Review a public GitHub repository or a local folder</strong></summary>
 
-![The fictional weather-kit project has an install script in package.json and environment and network access in setup.js.](assets/report-en.png)
+In the [web app](https://umutgungorr.github.io/RepoLuma/), enter `owner/repo` and click **Review**. The report links to the inspected commit on the default branch. The GitHub API receives the repository name and object IDs without a token or cookies. Anonymous rate limits apply.
+
+To keep the whole session offline, open `docs/index.html` from a local copy and choose **Check my folder offline**. The browser reads the selected files locally.
 
 </details>
 
-**Paste protection.** In `chrome://extensions` or `edge://extensions`, enable developer mode and load `docs/` as an unpacked extension. Refresh GitHub or Gist. The extension can block likely secrets in pasted or dropped text and some form submissions. It checks dropped filenames only. File-picker uploads, autosaved drafts and custom submission flows can escape these checks.
+<details>
+<summary><strong>Block accidental pastes on GitHub and Gist</strong></summary>
 
-**Before a commit.** In a trusted Git working tree, run `node /path/to/RepoLuma/staged.cjs` to check the staged versions of changed files for secrets. Add `--install` to install a pre-commit hook there. It refuses to overwrite an existing hook or custom hooks path. Files over 2 MiB block the commit. The hook does not scan history.
+1. Download and extract the [source ZIP](https://github.com/umutgungorr/RepoLuma/archive/refs/heads/main.zip).
+2. Open `chrome://extensions` or `edge://extensions` and enable developer mode.
+3. Choose **Load unpacked**, select the `docs` folder containing `manifest.json`, then refresh GitHub or Gist.
+
+The extension checks pasted and dropped text, some form submissions and dropped filenames. It can miss file-picker uploads, autosaved drafts and custom submission flows. The hosted demo cannot block a paste on another site.
+
+</details>
 
 <details>
-<summary>Scan limits and privacy</summary>
+<summary><strong>Check staged files before committing</strong></summary>
+
+From a trusted Git working tree, run `node /path/to/RepoLuma/staged.cjs` for a single check. Append `--install` to install a pre-commit hook in that repository. The installer refuses to overwrite an existing hook or custom hooks path.
+
+The hook checks the staged versions of changed files. Suspected secrets, sensitive filenames, files over 2 MiB and read errors block the commit. It does not scan history.
+
+</details>
+
+<details>
+<summary><strong>Coverage, limits and privacy</strong></summary>
 
 | Mode | Scope |
 | --- | --- |
-| CLI | 5,000 files, 12,000 filesystem entries, depth 45, 2 MiB per text file and 64 MiB total including archive expansion |
-| ZIP, JAR, VSIX | Stored or Deflate entries, 16 MiB archive, 20 MiB expanded, 2,000 entries. Encrypted, nested or unsupported archives can produce an incomplete result. |
-| Browser folder | 500 UTF-8 files, 2 MiB each, 20 MiB total. Skips common generated folders, including `node_modules`. |
-| Public GitHub review | Default branch at one commit, file tree and up to eight selected files of 192 KiB each. Release downloads and other branches are outside the review. |
+| CLI | 5,000 files, 12,000 filesystem entries, depth 45, 2 MiB per text file and 64 MiB total including archive expansion. Includes installed files under `node_modules`. |
+| ZIP, JAR, VSIX | Stored or Deflate entries read in memory. Up to 16 MiB compressed, 20 MiB expanded and 2,000 entries. Encrypted, nested or unsupported archives can produce an incomplete result. |
+| Browser folder | 500 UTF-8 files, 2 MiB each and 20 MiB total. Skips common generated folders including `node_modules`. |
+| Public GitHub review | File tree and up to eight selected files of 192 KiB each from one default-branch commit. Other branches and release downloads are outside the review. |
 
-The CLI skips Git metadata, common media and temporary downloads. It does not follow symlinks. The terminal shows the first 60 findings. Use `node cli.cjs scan ./incoming --json` for the full report.
+The CLI skips Git metadata, common media and temporary downloads. It does not follow symlinks, fetch missing dependencies or query vulnerability databases. The terminal shows 60 findings. Use `--json` for the full report.
 
-Local checks do not upload files or print matched secret values. Reports can contain private filenames and package names. Read them before sharing. If a real key was exposed, revoke it with the provider and issue a replacement.
+Local checks do not upload file contents. Reports omit matched secret values but may include private filenames or package names. Review reports before sharing them.
 
 </details>
 
 ## Contributing
 
-Run `npm test` with Git installed. For a missed detection or false positive, [open an issue](https://github.com/umutgungorr/RepoLuma/issues) with a minimal example, the rule name and the result you expected. Use invented values throughout.
+[Report a missed detection or false positive](https://github.com/umutgungorr/RepoLuma/issues/new?template=detection.yml) with a small, fictional example. Keep real credentials out of issues and pull requests.
+
+Run `npm test` with Git installed. The [tests](tests/) use disposable directories, synthetic values and simulated GitHub responses.
+
+[MIT license](LICENSE)
