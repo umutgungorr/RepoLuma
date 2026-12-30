@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "RepoLuma | GitHub Paste Guard",
+  "description": "Catch likely secrets before pasting on GitHub and review selected installation files without running repository code.",
+  "version": "0.2.0",
+  "icons": {"16":"icons/16.png","32":"icons/32.png","48":"icons/48.png","128":"icons/128.png"},
+  "action": {"default_popup":"index.html","default_title":"RepoLuma"},
+  "content_scripts": [{
+    "matches": ["https://github.com/*", "https://gist.github.com/*"],
+    "js": ["guard.js", "protect.js"],
+    "run_at": "document_start"
+  }],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'"
+  }
+}
