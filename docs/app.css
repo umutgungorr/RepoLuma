@@ -54,6 +54,10 @@ input::placeholder{color:var(--muted);opacity:1}
 .hint,.meta,footer,#example{font-size:var(--xs)}
 .hint{margin:var(--s) 0 var(--l);padding-left:var(--s)}
 .options{display:flex;flex-wrap:wrap;gap:var(--s)}
+.github-link{display:inline-flex;align-items:center;padding:var(--s) var(--m);margin-right:var(--m);font-size:var(--sm);font-weight:650;text-decoration:none}
+.github-link:hover{text-decoration:underline}
+.popup .github-link{display:none}
+@media(max-width:23rem){.nav{flex-wrap:wrap}.github-link{margin:0;padding-inline:var(--s)}.brand{font-size:var(--base)}}
 #example,#local{flex:none;font-size:var(--xs)}
 .popup #local{display:none}
 body:not(.popup) .hint{flex-wrap:wrap}
