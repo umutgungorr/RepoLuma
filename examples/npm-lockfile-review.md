@@ -2,6 +2,8 @@
 
 Copy [the workflow](npm-lockfile-review.yml) to `.github/workflows/npm-lockfile-review.yml` in an npm project with a root `package-lock.json`. Open a pull request that changes the lockfile and look at the workflow run’s summary.
 
+[Example pull request](https://github.com/umutgungorr/RepoLuma/pull/2) · [Verified Actions run](https://github.com/umutgungorr/RepoLuma/actions/runs/52854046755)
+
 The workflow uses the PR base commit and GitHub's proposed merge commit. It reports a dependency when the proposed lockfile marks an install script and any of the following is true.
 
 - The installed path is new.

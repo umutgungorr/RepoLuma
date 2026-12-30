@@ -36,7 +36,7 @@ In the [sample project](https://umutgungorr.github.io/RepoLuma/#results), `posti
 [Open the browser demo](https://umutgungorr.github.io/RepoLuma/) for a sample report or a public GitHub review. To scan a local folder or archive, use Node.js 22.15 or later and run this from a trusted working directory. Replace the last argument with the full path to scan.
 
 ```sh
-npx --yes --ignore-scripts https://github.com/umutgungorr/RepoLuma/releases/download/v0.2.0/repoluma-0.2.0.tgz scan "/path/to/project"
+npx --yes --ignore-scripts https://github.com/umutgungorr/RepoLuma/releases/download/v0.3.0/repoluma-0.3.0.tgz scan "/path/to/project"
 ```
 
 This downloads a fixed GitHub release into npm’s cache and runs the scanner. It adds nothing to the target project’s dependencies. Use `npx.cmd` on Windows if PowerShell blocks `npx`.
