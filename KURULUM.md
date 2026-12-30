@@ -1,77 +1,113 @@
-# RepoLuma 0.2 · Kullanım kılavuzu
+# RepoLuma
 
-## İndirdiğin kodu kullanmadan önce
+RepoLuma, indirdiğin dosyaları ve ZIP arşivlerini içlerindeki kodu çalıştırmadan inceler. Kurulum sırasında devreye girebilecek komutları, olası API anahtarlarını ve hem ortam değişkenlerine erişen hem de ağ isteği yapan dosyaları gösterir.
 
-Node.js 22.15 veya daha yeni bir sürüm gerekir. RepoLuma'yı inceleyeceğin projeden ayrı bir klasörde tut. Ek npm paketi gerekmez.
+[English](README.md) · [ZIP indir](https://github.com/umutgungorr/RepoLuma/archive/refs/heads/main.zip) · [MIT lisansı](LICENSE)
 
-- **Tara.cmd** dosyasını açıp indirdiğin ZIP'in, tek bir dosyanın veya proje klasörünün tam yolunu gir.
-- **Izle.cmd** dosyasını açıp takip edilecek klasörün yolunu gir. Küçük, ayrı bir indirme klasörü önerilir. İlk taramadan sonra her tur bitiminde üç saniye bekler ve eklenen veya değişen dosyaları denetler. Ctrl+C ile kapanır. Bilgisayar açılışına eklenmez.
+## İlk tarama
 
-Terminalden de çalıştırabilirsin.
+Komut satırı için Node.js 22.15 veya daha yeni bir sürüm yeterli. Ek paket kurmana gerek yok. Windows’ta ZIP’i çıkardıktan sonra **Tara.cmd** dosyasına çift tıkla ve incelemek istediğin dosyanın ya da klasörün tam yolunu gir.
+
+Git kullanıyorsan aşağıdaki komutlarla RepoLuma’nın kendi test dosyasını tarayabilirsin.
+
+```sh
+git clone https://github.com/umutgungorr/RepoLuma.git
+cd RepoLuma
+node cli.cjs scan tests/guard.test.cjs --tr
+```
+
+İki uyarı göreceksin. Bu örnekte çıkış kodunun `1` olması bekleniyor.
+
+```text
+[network] guard.test.cjs:18
+[pipe] guard.test.cjs:31
+```
+
+[31. satırı aç](tests/guard.test.cjs#L31). Uyarıya yol açan komut, test için yazılmış bir metin. RepoLuma yorumlarda ve örneklerde geçen ifadeleri de yakalayabilir. Bir uyarıyı değerlendirirken önce işaretlenen satırın gerçekten ne yaptığını oku.
+
+## İndirdiğin bir projeyi incele
+
+RepoLuma’yı inceleyeceğin projeden ayrı bir klasörde tut. Aşağıdaki komutları RepoLuma klasöründe çalıştır ve yolları kendi dosyalarına göre değiştir.
 
 ```powershell
 node cli.cjs scan "C:\Gelen\proje.zip" --tr
-node cli.cjs watch "C:\Gelen" --tr
 node cli.cjs scan "C:\Projeler\uygulamam" --tr --json
+node cli.cjs watch "C:\Gelen" --tr
 ```
 
-**Projede kullanmadan önce** güvendiğin derleme adımının başına aşağıdaki kontrolü ekleyebilirsin. Yolları kendi klasörlerine göre değiştir. Bir bulgu veya eksik tarama varsa betik devam etmez.
+Örneğin `[hook] proje.zip!/package/package.json:4` uyarısı, arşivdeki `package/package.json` dosyasının 4. satırını gösterir. Buradaki `postinstall` komutu `setup.js` dosyasını çağırıyorsa kuruluma geçmeden önce o dosyayı oku. Hangi ortam değişkenlerini kullandığına, ağ isteğinin nereye gittiğine ve ne gönderdiğine bak. Aynı dosyada iki işlemin de bulunması tek başına veri sızıntısını kanıtlamaz.
+
+Komut satırı aracı ZIP içeriğini bellekte okur. Proje klasöründe `node_modules` altındaki dosyaları, harici paket kaynaklarını ve desteklenen her npm kilit dosyasında kurulum betiği işaretlenmiş ilk paketi de kontrol eder. Eksik paketleri indirmez.
+
+### Bir klasörü izle
+
+Windows’ta **Izle.cmd** dosyasını aç veya yukarıdaki `watch` komutunu kullan. İlk taramadan sonra pencereyi açık bırak. RepoLuma her tarama turundan üç saniye sonra değişiklikleri kontrol eder. Durdurmak için Ctrl+C’ye bas.
+
+**İzleme kurulumu durdurmaz.** Bir paketi kullanmadan önce `scan` ile yeniden tara. Bilinmeyen bir projeye gerçek anahtarlarını verme.
+
+### Derlemeyi durdur
+
+Bir bulgu olduğunda veya tarama tamamlanamadığında derlemenin durması için kendi PowerShell betiğinde derleme komutundan önce şu kontrolü kullanabilirsin.
 
 ```powershell
 node "C:\Araclar\RepoLuma\cli.cjs" scan ".\gelen" --tr
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 ```
 
-Çıkış kodu 0 ise desteklenen kapsamda eşleşme yoktur. 1 inceleme gerektirir. 2 eksik tarama veya okuma hatası anlamına gelir. Terminalde ilk 60 bulgu görünür. Tüm bulgular için `--json` kullan. İzleme açıkken bile kurulum aynı anda çalışabilir. Tarama bitmeden kurulum başlatma. Aracın kendisi paketi kurmaz, çalıştırmaz veya silmez.
+| Çıkış kodu | Anlamı |
+| --- | --- |
+| `0` | Taranan içerikte kurallara uyan bir ifade bulunmadı. Bu, projenin güvenli olduğunu kanıtlamaz. |
+| `1` | İncelenmesi gereken bulgular var. |
+| `2` | Tarama eksik kaldı veya girdi geçersiz. Dosya yolunu ve tarama sınırlarını kontrol et. |
 
-Komut satırı aracı node_modules içindeki dosyaları, npm kurulum betiklerini, harici paket kaynaklarını ve kilit dosyasındaki kurulum işaretlerini de inceleyebilir. Uzak paket indirmez. Standart ZIP, JAR ve VSIX arşivlerini diske çıkarmadan okur. İç içe veya şifreli arşivlerde eksik tarama bildirir. Git verileri, bazı medya biçimleri ve geçici indirmeler kapsam dışıdır. Bağlantıların hedefleri izlenmez.
+## Tarayıcıda kullan
 
-Sınırlar 5.000 dosya, 12.000 dosya sistemi girdisi, 45 dizin derinliği ve toplam 64 MiB okuma bütçesidir. Metin dosyası başına 2 MiB, ZIP başına 16 MiB sıkıştırılmış veri, 20 MiB açılmış veri ve 2.000 girdi desteklenir.
+`docs/index.html` dosyasını Chrome veya Edge’de aç. **Klasörümü çevrimdışı tara** seçeneğiyle yerel dosyaları inceleyebilirsin. Tarayıcı seçim penceresinde “Yükle” yazsa bile bu işlemde dosyalar ağ üzerinden gönderilmez.
 
-## Hemen dene
+Herkese açık bir GitHub projesi için `sahip/depo` yazıp **İncele** düğmesine bas. Bu işlem depo adını ve Git nesnelerinin kimliklerini GitHub API’ye iletir. Oturum çerezi veya erişim anahtarı göndermez. Anonim istek kotası dolduğunda inceleme yarıda kalabilir.
 
-`docs/index.html` dosyasını Chrome veya Edge ile aç. Dil düğmesinden Türkçeyi seçebilirsin. **Kuralı dene** yalnızca kurgusal bir değerle eşleştirme kuralını test eder. Gerçek bir API anahtarı girme.
+<details>
+<summary>Uygulamadaki örnek raporu göster</summary>
 
-**Klasörümü çevrimdışı tara** ile kendi proje klasörünü seç. Tarayıcı klasör seçimi için “Yükle” diyebilir. Uygulama seçilen dosyaları bu işlemde ağ üzerinden göndermez. Ana klasörünü veya tarayıcı profilini seçme. Dosya adları raporda görünebilir. Klasör kontrolü gizli değerleri ve hassas dosya adlarını arar. Çalışma sırasındaki davranışları incelemez.
+![Kurgusal weather-kit projesinde package.json içindeki kurulum betiği ve setup.js içindeki ortam değişkeni ve ağ erişimi gösteriliyor.](assets/report-tr.png)
 
-**İncele** için herkese açık bir deponun kök adresini gir. Tarama GitHub API'ye bağlanır. Oturum çerezi veya erişim anahtarı göndermez. Varsayılan dalın son commit'indeki dosya listesine ve en fazla 8 seçili dosyanın içeriğine bakar. Bir dal, pull request ya da sürüm sayfasındaysan taranan kaynak farklı olabilir. Rapordaki commit kimliğine bak. Yalnızca açık depo adresi gir. Özel bir deponun adını girmek de bu adı GitHub API'ye gönderir.
+</details>
 
-## Chrome veya Edge eklentisi
+### GitHub’a yapıştırırken kontrol et
 
-1. ZIP kullandıysan önce çıkar. Chrome'da `chrome://extensions` veya Edge'de `edge://extensions` sayfasına git.
-2. Geliştirici modunu aç. **Paketlenmemiş öğe yükle** seçeneğiyle `manifest.json` dosyasının bulunduğu **docs** klasörünü seç. Eklentinin çalışması için klasör yerinde kalmalı.
-3. GitHub veya Gist sekmesini yenile. Eklenti simgesinden yapıştırma korumasının o sekmede etkin olduğunu doğrula.
-4. Deneme için boş bir GitHub yorum alanına `API_KEY=` yaz ve hemen sonuna `DEMO_VALUE_ONLY` metnini yapıştır. İkinci parçanın engellenmesi ve uyarı çıkması beklenir. Yorumu gönderme. Kaldırmak için tarayıcının uzantılar sayfasından RepoLuma'yı kaldır ve sekmeyi yenile.
+1. Chrome’da `chrome://extensions` veya Edge’de `edge://extensions` sayfasını aç.
+2. Geliştirici modunu etkinleştir. **Paketlenmemiş öğe yükle** seçeneğiyle `manifest.json` dosyasını içeren `docs` klasörünü seç.
+3. GitHub veya Gist sekmesini yenile. Eklenti simgesinden korumanın etkin olduğunu kontrol et.
+4. Denemek için boş bir yorum kutusuna `API_KEY=` yaz ve sonuna `DEMO_VALUE_ONLY` metnini yapıştır. Eklentinin yapıştırmayı durdurup uyarı göstermesi beklenir. Deneme yorumunu gönderme.
 
-Eklenti yalnızca github.com ve gist.github.com ana sayfa çerçevelerinde çalışır. Düz metin yapıştırma ve sürüklemede bazı anahtar, parola, bağlantı dizesi ve özel anahtar biçimlerini arar. Yapıştırılan veya sürüklenen dosyalarda sadece adlara bakar. Standart form gönderimlerinde bazı metin alanlarını da denetler. Parola kutularına müdahale etmez. Dosya seçici, otomatik taslak kaydı, özel JavaScript gönderimleri ve önceden paylaşılmış içerikler kapsam dışıdır. İzin verilen bir işlemde sitenin kendi veri akışı devam eder.
+Eklenti yapıştırılan veya sürüklenen metni ve bazı form alanlarını denetler. Sürüklenen dosyalarda yalnızca ada bakar. Dosya seçiciyle yapılan yüklemeler, otomatik kaydedilen taslaklar ve bazı özel gönderim yöntemleri bu kontrolün dışında kalır. Kaldırmak için uzantılar sayfasından RepoLuma’yı sil ve ilgili sekmeleri yenile.
 
-## Commit öncesi kontrol
+## Commit öncesinde anahtar kontrolü
 
-Git ve Node.js 22 veya daha yeni bir sürüm gerekir. Komutları yalnızca kendi güvendiğin Git projesinin içinde çalıştır. Tırnak içindeki yolu bu paketteki staged.cjs dosyasının tam yolu ile değiştir.
-
-Tek seferlik denetim
+Kendi Git projenin içinde, yolu RepoLuma’nın bulunduğu klasöre göre değiştirerek çalıştır.
 
 ```powershell
 node "C:\Araclar\RepoLuma\staged.cjs"
 ```
 
-Bu projede otomatik denetim
+Bu komut dosyaların commit’e eklediğin sürümünü denetler. Her commit öncesinde otomatik çalışması için aynı komutun sonuna `--install` ekle. Kurulum mevcut bir `pre-commit` dosyasının üzerine yazmaz. Özel bir `core.hooksPath` ayarı varsa durur.
 
-```powershell
-node "C:\Araclar\RepoLuma\staged.cjs" --install
-```
+Olası sırlar, hassas dosya adları, 2 MiB üzerindeki dosyalar ve okuma hataları commit’i durdurur. Geçmiş commit’ler ve alt modüllerin içeriği taranmaz. Kurulum aynı depoya bağlı çalışma ağaçlarını da etkiler.
 
-Kurulum mevcut pre-commit dosyasının üzerine yazmaz ve özel core.hooksPath varsa durur. Aynı Git deposunun bağlı çalışma ağaçları bu kancayı paylaşır. Kurulum, denetleyicinin bir kopyasını Git'in hooks klasörüne koyar. Kaynak paketi güncellemek bu kopyayı değiştirmez.
+Kaldırmak için kurulumun yazdırdığı klasörde yalnızca `# RepoLuma v1` satırını taşıyan `pre-commit` dosyasını ve kurulumun oluşturduğu `repoluma-v1` klasörünü kaldır.
 
-Kontrol, commit için eklenen dosyaların tamamını Git indeksinden okur. Hassas dosya adları, olası sırlar, 2 MiB üzeri dosyalar veya okuma hataları commit'i durdurur. İkili dosya denetimi sınırlıdır. Alt modüllerin içi taranmaz. Dosya yolları ve kategori terminalde görünür. Anahtarın değeri rapora eklenmez. Hatalı eşleşmeler olabilir. Geçmiş commit'ler ve bu kancayı çağırmayan işlemler korunmaz.
+<details>
+<summary>Tarama sınırları ve gizlilik</summary>
 
-Kaldırmak için kurulumun yazdırdığı hooks klasörünü aç. Yalnızca içinde `# RepoLuma v1` işareti bulunan `pre-commit` dosyasını ve bu kurulumun oluşturduğu `repoluma-v1` klasörünü kaldır. Başka kancalar varsa olduğu gibi bırak.
+| Yöntem | Kapsam |
+| --- | --- |
+| Komut satırı | 5.000 dosya, 12.000 dosya sistemi girdisi, 45 dizin derinliği, metin dosyası başına 2 MiB ve toplam 64 MiB |
+| ZIP, JAR, VSIX | Arşiv başına 16 MiB, açıldığında 20 MiB ve 2.000 girdi. Şifreli ve iç içe arşivlerde tarama eksik kalabilir. |
+| Tarayıcıdan klasör seçimi | En fazla 500 UTF-8 dosyası, dosya başına 2 MiB ve toplam 20 MiB. `node_modules` gibi klasörler atlanır. |
+| GitHub incelemesi | Varsayılan daldaki son commit’in dosya listesi ve en fazla sekiz seçili dosya. Her biri en fazla 192 KiB. Diğer dallar ve indirilebilir sürümler kapsam dışıdır. |
 
-## Sonucu yorumla
+Komut satırı aracı Git verilerini, bazı medya dosyalarını ve geçici indirmeleri atlar. Sembolik bağlantıları takip etmez. Terminalde ilk 60 bulgu görünür. Tümünü almak için tarama komutuna `--json` ekle.
 
-- Ortam değişkeni ve ağ isteği aynı dosyadaysa hangi değerlerin nereye gönderildiğini incele. İki işaret tek başına veri sızıntısını kanıtlamaz. Yorum satırları da eşleşebilir.
-- Uzak incelemede 192 KiB üzeri içerikler, sembolik bağlantılar, kurulan bağımlılıklar ve indirilebilir sürüm paketleri doğrulanmaz. Hassas görünen dosyalar için yalnızca dosya adına bakılır. API kotası dolduğunda erişim kesilebilir.
-- Yerel tarama en fazla 500 UTF-8 dosyası, dosya başına 2 MiB ve toplam 20 MiB ile sınırlı. İlk 60 bulgu gösterilir. .git, node_modules, .venv, vendor, dist, build, __pycache__ klasörleri ve birçok ikili biçim atlanır.
-- Araç antivirüs veya çalışma zamanı koruması sağlamaz. Bilinmeyen bir projeye gerçek anahtar verme. Anahtar zaten açığa çıktıysa sağlayıcının panelinden iptal edip yenile. Sadece dosyadan silmek anahtarı geçersiz kılmaz.
+Yerel taramalar dosyaları yüklemez. Raporlarda eşleşen anahtarın değeri yerine dosya yolu ve bulgu türü görünür. Dosya yolları özel bilgiler içerebilir. Raporu paylaşmadan önce kontrol et. Bir anahtar açığa çıktıysa sağlayıcının panelinden iptal edip yenisini oluştur.
 
-[GitHub push koruması](https://docs.github.com/en/code-security/concepts/secret-security/push-protection) · [Chrome kurulumu](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world) · [Edge kurulumu](https://learn.microsoft.com/en-us/microsoft-edge/extensions/getting-started/extension-sideloading) · [Git kancaları](https://git-scm.com/docs/githooks)
+</details>
