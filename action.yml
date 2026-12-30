@@ -1,0 +1,39 @@
+name: RepoLuma npm Lockfile Review
+description: Review added or changed npm dependencies that declare install scripts
+branding:
+  icon: search
+  color: blue
+inputs:
+  base:
+    description: Full commit SHA of the baseline. Defaults to the pull request base commit.
+    required: false
+    default: ${{ github.event.pull_request.base.sha }}
+  head:
+    description: Full commit SHA of the proposed tree. Defaults to the pull request merge commit.
+    required: false
+    default: ${{ github.sha }}
+  lockfile:
+    description: Repository-relative path to an npm package-lock.json or npm-shrinkwrap.json file
+    required: false
+    default: package-lock.json
+  fail-on-findings:
+    description: Fail the check if any matching entries are found
+    required: false
+    default: 'false'
+outputs:
+  findings:
+    description: Number of added or changed entries marked with an install script
+    value: ${{ steps.review.outputs.findings }}
+runs:
+  using: composite
+  steps:
+    - name: Review npm lockfile
+      id: review
+      shell: bash
+      env:
+        REPOLUMA_ACTION_PATH: ${{ github.action_path }}
+        REPOLUMA_BASE: ${{ inputs.base }}
+        REPOLUMA_HEAD: ${{ inputs.head }}
+        REPOLUMA_LOCKFILE: ${{ inputs.lockfile }}
+        REPOLUMA_FAIL_ON_FINDINGS: ${{ inputs.fail-on-findings }}
+      run: node "$REPOLUMA_ACTION_PATH/lib/lock-action.cjs"

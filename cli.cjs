@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 const {scan}=require('./lib/scan.cjs');
+const {compareLocks,readLockfile}=require('./lib/lock-diff.cjs');
 const {createInterface}=require('node:readline/promises');
 const tr=process.argv.includes('--tr') || Intl.DateTimeFormat().resolvedOptions().locale.startsWith('tr');
 const t=(turkish,english)=>tr?turkish:english;
@@ -41,13 +42,34 @@ async function main() {
   const args=process.argv.slice(2).filter(a=>!['--tr','--json'].includes(a));
   const json=process.argv.includes('--json');
   let [command,target]=args;
+  if(command==='lock-diff' && args.length===3){
+    try {
+      const report=compareLocks(readLockfile(target),readLockfile(args[2]));
+      if(json) console.log(JSON.stringify(report));
+      else {
+        const reasons={added:'eklendi',changed:'değişti','hook added':'betik eklendi'};
+        console.log('RepoLuma | '+report.total+t(' incelenecek bağımlılık',' dependencies to review'));
+        for(const item of report.findings){
+          console.log('  '+item.path+(item.version?' @ '+item.version:'')+' | '+(tr?reasons[item.reason]:item.reason));
+        }
+        if(report.omitted) console.log(report.omitted+t(' ek bulgu gösterilmedi.',' additional findings omitted.'));
+      }
+      process.exitCode=report.total?1:0;
+    } catch(error) {
+      const message=t('Kilit dosyası okunamadı. npm kilit dosyası v2 veya v3 ve en fazla 8 MiB gerekir.',error.message);
+      if(json) console.log(JSON.stringify({error:message}));
+      else console.error(message);
+      process.exitCode=2;
+    }
+    return;
+  }
   if(['watch','scan'].includes(command) && !target && process.stdin.isTTY && !json) {
     const prompt=createInterface({input:process.stdin,output:process.stdout});
     target=(await prompt.question(t('Dosya veya klasörün yolu: ','File or folder path: '))).trim().replace(/^"(.*)"$/,'$1');
     prompt.close();
   }
   if(!['scan','watch'].includes(command) || !target || args.length>2 || (command==='watch'&&json)) {
-    console.log('node cli.cjs scan <path> [--tr] [--json]\nnode cli.cjs watch <path> [--tr]');
+    console.log('node cli.cjs scan <path> [--tr] [--json]\nnode cli.cjs watch <path> [--tr]\nnode cli.cjs lock-diff <before> <after> [--tr] [--json]');
     process.exitCode=command==='--help'?0:2;
     return;
   }
