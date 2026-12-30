@@ -47,6 +47,23 @@ test('lockfile review reports only added, changed or newly marked dependencies',
   });
 });
 
+test('optional install-script packages are reported only when newly added', () => {
+  const before = lock({
+    'node_modules/optional-status': {...installed(), optional:false}
+  });
+  const after = lock({
+    'node_modules/optional-status': {...installed(), optional:true},
+    'node_modules/optional-addon': {...installed(), optional:true}
+  });
+
+  assert.deepEqual(compareLocks(before, after), {
+    total: 1, omitted: 0,
+    findings: [
+      {path:'node_modules/optional-addon',version:'1.0.0',reason:'added'}
+    ]
+  });
+});
+
 test('unsupported lockfiles fail and URL values never appear in reports', () => {
   for (const broken of [lock({},1),Buffer.from('{'),Buffer.from('{"lockfileVersion":3,"packages":{}}')]) {
     assert.throws(() => compareLocks(null,broken),/proposed lockfile/);
