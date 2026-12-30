@@ -10,7 +10,7 @@
 <p align="center">
   <strong><a href="https://umutgungorr.github.io/RepoLuma/">Try the demo</a></strong> ·
   <a href="#quick-start">Quick start</a> ·
-  <a href="https://github.com/umutgungorr/RepoLuma/archive/refs/heads/main.zip">Download ZIP</a> ·
+  <a href="https://github.com/umutgungorr/RepoLuma/releases/tag/v0.2.0">Download</a> ·
   <a href="KURULUM.md">Türkçe</a>
 </p>
 
@@ -33,7 +33,18 @@ In the [sample project](https://umutgungorr.github.io/RepoLuma/#results), `posti
 
 ## Quick start
 
-[Open the browser demo](https://umutgungorr.github.io/RepoLuma/) for a sample report or a public GitHub review. To inspect a ZIP, use the CLI with Node.js 22.15 or later. It has no runtime dependencies.
+[Open the browser demo](https://umutgungorr.github.io/RepoLuma/) for a sample report or a public GitHub review. To scan a local folder or archive, use Node.js 22.15 or later and run this from a trusted working directory. Replace the last argument with the full path to scan.
+
+```sh
+npx --yes --ignore-scripts https://github.com/umutgungorr/RepoLuma/releases/download/v0.2.0/repoluma-0.2.0.tgz scan "/path/to/project"
+```
+
+This downloads a fixed GitHub release into npm’s cache and runs the scanner. It adds nothing to the target project’s dependencies. Use `npx.cmd` on Windows if PowerShell blocks `npx`.
+
+<details>
+<summary><strong>Run from source or use the CLI offline</strong></summary>
+
+Clone or extract the source once. The CLI requires no runtime dependencies or network access to scan local files.
 
 ```sh
 git clone https://github.com/umutgungorr/RepoLuma.git
@@ -49,6 +60,8 @@ The first scan uses a test file included in this repository. Expect exit code `1
 ```
 
 Look at [line 31](tests/guard.test.cjs#L31). The flagged command is a string in a test. Comments and examples can trigger the same rules as executable code.
+
+</details>
 
 ## Scan your own files
 
@@ -71,6 +84,10 @@ On Windows, double-click **Tara.cmd** for one scan or **Izle.cmd** to watch a fo
 | `binary` | Verify the origin of the compiled file. RepoLuma cannot inspect its behavior. |
 
 **Watch mode** checks for changes three seconds after each pass. Stop it with Ctrl+C. It cannot pause installation or prevent execution. For a build, run a fresh scan first.
+
+### Use with a coding assistant
+
+Codex, Claude Code and Gemini CLI can run the same command when they have terminal access and permission to read the target. Give the assistant the target path and the command above. For example, ask it to run RepoLuma before installing dependencies, skip execution of target code and summarize findings by file and line. This check runs when invoked.
 
 ## Use in a build
 

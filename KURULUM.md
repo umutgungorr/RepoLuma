@@ -2,7 +2,7 @@
 
 RepoLuma, indirdiğin dosyaları ve ZIP arşivlerini içlerindeki kodu çalıştırmadan inceler. Kurulum sırasında devreye girebilecek komutları, olası API anahtarlarını ve hem ortam değişkenlerine erişen hem de ağ isteği yapan dosyaları gösterir.
 
-[Canlı demo](https://umutgungorr.github.io/RepoLuma/) · [ZIP indir](https://github.com/umutgungorr/RepoLuma/archive/refs/heads/main.zip) · [English](README.md) · [MIT lisansı](LICENSE)
+[Canlı demo](https://umutgungorr.github.io/RepoLuma/) · [Sürümü indir](https://github.com/umutgungorr/RepoLuma/releases/tag/v0.2.0) · [English](README.md) · [MIT lisansı](LICENSE)
 
 <a href="https://umutgungorr.github.io/RepoLuma/#results">
   <picture>
@@ -15,7 +15,20 @@ Bu örnekte `postinstall` komutu `setup.js` dosyasını çağırıyor. Dosyada h
 
 ## İlk tarama
 
-Komut satırı için Node.js 22.15 veya daha yeni bir sürüm yeterli. Ek paket kurmana gerek yok. Windows’ta ZIP’i çıkardıktan sonra **Tara.cmd** dosyasına çift tıkla ve incelemek istediğin dosyanın ya da klasörün tam yolunu gir.
+Node.js 22.15 veya üstü kuruluysa güvendiğin bir klasörde terminal aç. Son argümana incelemek istediğin proje, dosya veya ZIP’in tam yolunu yaz.
+
+```powershell
+npx.cmd --yes --ignore-scripts https://github.com/umutgungorr/RepoLuma/releases/download/v0.2.0/repoluma-0.2.0.tgz scan "C:\Projeler\uygulamam" --tr
+```
+
+macOS ve Linux’ta `npx.cmd` yerine `npx` kullan. Komut, RepoLuma’nın belirtilen sürümünü GitHub’dan npm önbelleğine indirir. Hedef projeye bağımlılık eklemez.
+
+Codex, Claude Code veya Gemini CLI kullanıyorsan aynı komutu asistana verebilirsin. Projeyi kurmadan önce çalıştırmasını ve bulguları dosya ile satır numarasına göre özetlemesini iste. Asistanın terminale ve taranacak yola erişmesi gerekir.
+
+<details>
+<summary>Kaynak koddan çalıştır veya çevrimdışı tara</summary>
+
+Windows’ta sürüm sayfasından **Source code (zip)** arşivini indirip çıkar. **Tara.cmd** dosyasına çift tıkla ve incelemek istediğin dosyanın ya da klasörün tam yolunu gir.
 
 Git kullanıyorsan aşağıdaki komutlarla RepoLuma’nın kendi test dosyasını tarayabilirsin.
 
@@ -33,6 +46,8 @@ node cli.cjs scan tests/guard.test.cjs --tr
 ```
 
 [31. satırı aç](tests/guard.test.cjs#L31). Uyarıya yol açan komut, test için yazılmış bir metin. RepoLuma yorumlarda ve örneklerde geçen ifadeleri de yakalayabilir. Bir uyarıyı değerlendirirken önce işaretlenen satırın gerçekten ne yaptığını oku.
+
+</details>
 
 ## İndirdiğin bir projeyi incele
 
