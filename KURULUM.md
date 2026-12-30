@@ -71,6 +71,8 @@ Windows’ta **Izle.cmd** dosyasını aç veya yukarıdaki `watch` komutunu kull
 
 ### Derlemeyi durdur
 
+**npm pull request’leri için** [hazır GitHub Actions iş akışını](examples/npm-lockfile-review.yml) projenin `.github/workflows/` klasörüne ekle. Kontrol iki kilit dosyası sürümünü karşılaştırır. Eklenen veya değişen ve kurulum betiği işaretli bağımlılıkları iş akışının özetinde gösterir. Bağımlılık kurulumu yapmaz. [Ayarlar ve sınırlar](examples/npm-lockfile-review.md)
+
 Bir bulgu olduğunda veya tarama tamamlanamadığında derlemenin durması için kendi PowerShell betiğinde derleme komutundan önce şu kontrolü kullanabilirsin.
 
 ```powershell

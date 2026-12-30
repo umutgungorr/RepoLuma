@@ -91,6 +91,8 @@ Codex, Claude Code and Gemini CLI can run the same command when they have termin
 
 ## Use in a build
 
+**For npm pull requests**, copy the [GitHub Actions workflow](examples/npm-lockfile-review.yml) into `.github/workflows/`. It compares the two lockfile snapshots and lists added or changed dependencies marked with install scripts in the run summary. It does not install dependencies. [Setup and limits](examples/npm-lockfile-review.md)
+
 Put this in a trusted shell script before the build step. It stops on findings and on incomplete scans.
 
 ```sh
