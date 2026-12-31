@@ -10,7 +10,11 @@ The workflow uses the PR base commit and GitHub's proposed merge commit. It repo
 - The name, version, resolved source or integrity value changed at that path.
 - The install-script flag was added at that path.
 
-The workflow reads committed lockfiles without installing dependencies or running their code. It reports both direct and transitive dependencies and keeps raw source URLs and integrity values out of the summary.
+The workflow reads committed lockfiles without installing dependencies or running their code. It reports both direct and transitive dependencies.
+
+The Action on `main` puts newly flagged install scripts first. It also lists download hostname changes and integrity changes where the package version stayed the same. Host rows show the previous and proposed hostnames. The summary keeps full download URLs and integrity values private. The pinned v0.3.0 workflow reports install-script entries.
+
+The footer counts patch, minor and major upgrades between stable versions at the same installed path. Other version changes include downgrades and prereleases. A change from lockfile version 2 to 3, or from 3 to 2, appears below the counts. The `findings` output and `fail-on-findings` refer to install-script entries.
 
 ## Configuration
 
@@ -21,7 +25,7 @@ The workflow reads committed lockfiles without installing dependencies or runnin
 | `base` | PR base SHA | Override with a full commit SHA. |
 | `head` | Workflow commit SHA | Override with a full commit SHA. |
 
-Use Node.js 22.15 or later. Keep `fetch-depth: 0` so both commits are available. The action supports npm lockfile versions 2 and 3 and one lockfile per invocation. It relies on npm's `hasInstallScript` metadata. Missing metadata can hide an install hook. Unsupported or unreadable lockfiles fail the review. The summary displays up to 200 findings and the total count.
+Use Node.js 22.15 or later. Keep `fetch-depth: 0` so both commits are available. The action supports npm lockfile versions 2 and 3 and one lockfile per invocation. It relies on npm's `hasInstallScript` metadata. Missing metadata can hide an install hook. Unsupported or unreadable lockfiles fail the review. The summary displays up to 200 rows per section and counts rows omitted.
 
 To run the same comparison locally from a trusted directory, use two lockfile snapshots.
 

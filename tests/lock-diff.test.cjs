@@ -74,6 +74,57 @@ test('unsupported lockfiles fail and URL values never appear in reports', () => 
   assert(!JSON.stringify(report).includes(hidden));
 });
 
+test('detailed review compares hosts, same-version integrity and stable version upgrades', () => {
+  const before = lock({
+    'node_modules/host-and-hash': {
+      version:'1.0.0', resolved:'https://username:password@registry.npmjs.org/old', integrity:'old-hash'
+    },
+    'node_modules/same-host': {version:'1.0.0', resolved:'https://registry.npmjs.org/old'},
+    'node_modules/patch': {version:'1.2.0', integrity:'old-hash'},
+    'node_modules/minor': {version:'1.2.3'},
+    'node_modules/major': {version:'1.2.3'},
+    'node_modules/downgrade': {version:'2.0.0'},
+    'node_modules/prerelease': {version:'1.0.0'}
+  }, 2);
+  const after = lock({
+    'node_modules/host-and-hash': {
+      version:'1.0.0', resolved:'https://packages.example.invalid/new?token=private-token', integrity:'new-hash'
+    },
+    'node_modules/same-host': {version:'1.0.0', resolved:'https://REGISTRY.NPMJS.ORG/new'},
+    'node_modules/patch': {version:'1.2.1', integrity:'new-hash'},
+    'node_modules/minor': {version:'1.3.0'},
+    'node_modules/major': {version:'2.0.0'},
+    'node_modules/downgrade': {version:'1.9.9'},
+    'node_modules/prerelease': {version:'1.1.0-beta.1'}
+  });
+  const report = compareLocks(before, after, {detailed:true});
+  assert.deepEqual(report, {
+    total:0, findings:[], omitted:0,
+    review:{
+      lockfileVersion:{before:2, after:3},
+      versions:{patch:1, minor:1, major:1, other:2},
+      sources:{total:1, entries:[
+        {path:'node_modules/host-and-hash', before:'registry.npmjs.org', after:'packages.example.invalid'}
+      ]},
+      integrity:{total:1, entries:[{path:'node_modules/host-and-hash', version:'1.0.0'}]}
+    }
+  });
+  assert.doesNotMatch(JSON.stringify(report), /username|password|private-token|old-hash|new-hash/);
+});
+
+test('new install flags take precedence when the detailed summary reaches its row limit', () => {
+  const existing = Object.fromEntries(Array.from({length:200}, (_, i) => ['node_modules/a' + i, installed()]));
+  const before = lock({...existing, 'node_modules/z-new-hook':{version:'1.0.0'}});
+  const after = lock({
+    ...Object.fromEntries(Object.keys(existing).map(path => [path, installed('1.0.1')])),
+    'node_modules/z-new-hook':installed('1.0.1')
+  });
+  const report = compareLocks(before, after, {detailed:true});
+  assert.deepEqual(report.findings[0], {path:'node_modules/z-new-hook', version:'1.0.1', reason:'hook added'});
+  assert.equal(report.total, 201);
+  assert.equal(report.omitted, 1);
+});
+
 test('lock-diff CLI handles added and removed lockfiles and rejects invalid input', t => {
   const cwd=temporary(t);
   fs.writeFileSync(path.join(cwd,'added.json'),lock({'node_modules/addon':installed()}));
@@ -95,11 +146,16 @@ test('GitHub action reads committed blobs even if the working copy differs', t =
   git('config','commit.gpgsign','false');
   git('config','user.email','fixture@example.invalid');
   git('config','user.name','Fixture');
-  fs.writeFileSync(file,lock({}));
+  fs.writeFileSync(file,lock({
+    'node_modules/existing': {version:'1.0.0', resolved:'https://registry.npmjs.org/package', integrity:'old-hash'}
+  }, 2));
   git('add','package-lock.json');
   git('commit','-qm','Base');
   const base=git('rev-parse','HEAD');
-  fs.writeFileSync(file,lock({'node_modules/test-addon':installed()}));
+  fs.writeFileSync(file,lock({
+    'node_modules/test-addon':installed(),
+    'node_modules/existing': {version:'1.0.0', resolved:'https://packages.example.invalid/package', integrity:'new-hash'}
+  }));
   git('add','package-lock.json');
   git('commit','-qm','Head');
   const head=git('rev-parse','HEAD');
@@ -109,7 +165,12 @@ test('GitHub action reads committed blobs even if the working copy differs', t =
   const env={GITHUB_WORKSPACE:cwd,GITHUB_STEP_SUMMARY:summary,GITHUB_OUTPUT:output,REPOLUMA_BASE:base,
     REPOLUMA_HEAD:head,REPOLUMA_LOCKFILE:'package-lock.json',REPOLUMA_FAIL_ON_FINDINGS:'false'};
   assert.equal(run(env),0);
-  assert.match(fs.readFileSync(summary,'utf8'),/node_modules\/test-addon \| 1\.0\.0 \| added/);
+  const markdown = fs.readFileSync(summary,'utf8');
+  assert.match(markdown,/node_modules\/test-addon \| 1\.0\.0 \| added/);
+  assert.match(markdown,/node_modules\/existing \| registry\.npmjs\.org \| packages\.example\.invalid/);
+  assert.match(markdown,/### Integrity changes at the same version[\s\S]*node_modules\/existing \| 1\.0\.0/);
+  assert.match(markdown,/Lockfile version: 2 → 3/);
+  assert.doesNotMatch(markdown, /https:\/\/|old-hash|new-hash/);
   assert.equal(fs.readFileSync(output,'utf8'),'findings=1\n');
   assert.equal(run({...env,REPOLUMA_FAIL_ON_FINDINGS:'true'}),1);
   assert.throws(()=>run({...env,REPOLUMA_BASE:'a'.repeat(40)}),/Git revisions/);
