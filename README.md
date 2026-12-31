@@ -4,13 +4,14 @@
 </h1>
 
 <p align="center">
-  Scan folders and ZIPs for install scripts and possible secrets without running the code.
+  Review npm lockfile changes in pull requests. Scan folders and ZIPs locally for install scripts and possible secrets.
 </p>
 
 <p align="center">
-  <strong><a href="https://umutgungorr.github.io/RepoLuma/">Try the demo</a></strong> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="https://github.com/umutgungorr/RepoLuma/releases/tag/v0.2.0">Download</a> ·
+  <strong><a href="https://github.com/marketplace/actions/repoluma-npm-lockfile-review">GitHub Marketplace</a></strong> ·
+  <a href="#github-action">GitHub Action</a> ·
+  <a href="https://umutgungorr.github.io/RepoLuma/">Browser demo</a> ·
+  <a href="https://github.com/umutgungorr/RepoLuma/releases/latest">Download</a> ·
   <a href="KURULUM.md">Türkçe</a>
 </p>
 
@@ -30,6 +31,12 @@
 </p>
 
 In the [sample project](https://umutgungorr.github.io/RepoLuma/#results), `postinstall` calls `setup.js`. That file mentions both an environment variable and a network request. The next question is **what does the request actually send?** RepoLuma tells you where to look. The match alone cannot establish a leak.
+
+## GitHub Action
+
+Copy the [npm lockfile workflow](examples/npm-lockfile-review.yml) into your repository’s `.github/workflows/` directory. Open a pull request that changes `package-lock.json` and check the Actions summary for added or changed dependencies marked with an install script. The Action reads committed lockfiles without installing dependencies.
+
+[Example PR](https://github.com/umutgungorr/RepoLuma/pull/2) · [Actions summary](https://github.com/umutgungorr/RepoLuma/actions/runs/52854046755) · [Setup and limits](examples/npm-lockfile-review.md)
 
 ## Quick start
 
@@ -91,8 +98,6 @@ Codex, Claude Code and Gemini CLI can run the same command when they have termin
 
 ## Use in a build
 
-**For npm pull requests**, copy the [GitHub Actions workflow](examples/npm-lockfile-review.yml) into `.github/workflows/`. It compares the two lockfile snapshots and lists added or changed dependencies marked with install scripts in the run summary. It does not install dependencies. [Setup and limits](examples/npm-lockfile-review.md)
-
 Put this in a trusted shell script before the build step. It stops on findings and on incomplete scans.
 
 ```sh
@@ -153,6 +158,8 @@ Local checks do not upload file contents. Reports omit matched secret values but
 </details>
 
 ## Contributing
+
+[First contribution](https://github.com/umutgungorr/RepoLuma/issues/1) · [Technical walkthrough on DEV](https://dev.to/umutgungor/what-can-run-when-you-install-a-nodejs-project-3ob6)
 
 [Report a missed detection or false positive](https://github.com/umutgungorr/RepoLuma/issues/new?template=detection.yml) with a small, fictional example. Keep real credentials out of issues and pull requests.
 

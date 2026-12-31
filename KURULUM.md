@@ -2,7 +2,7 @@
 
 RepoLuma, indirdiğin dosyaları ve ZIP arşivlerini içlerindeki kodu çalıştırmadan inceler. Kurulum sırasında devreye girebilecek komutları, olası API anahtarlarını ve hem ortam değişkenlerine erişen hem de ağ isteği yapan dosyaları gösterir.
 
-[Canlı demo](https://umutgungorr.github.io/RepoLuma/) · [Sürümü indir](https://github.com/umutgungorr/RepoLuma/releases/tag/v0.3.0) · [English](README.md) · [MIT lisansı](LICENSE)
+[GitHub Marketplace](https://github.com/marketplace/actions/repoluma-npm-lockfile-review) · [Canlı demo](https://umutgungorr.github.io/RepoLuma/) · [Sürümü indir](https://github.com/umutgungorr/RepoLuma/releases/latest) · [English](README.md) · [MIT lisansı](LICENSE)
 
 <a href="https://umutgungorr.github.io/RepoLuma/#results">
   <picture>
