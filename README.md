@@ -21,6 +21,54 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-475987" alt="MIT license"></a>
 </p>
 
+## GitHub Action
+
+See what RepoLuma reports when a pull request adds a dependency marked with an install script. The Action compares committed npm lockfiles without installing packages.
+
+<a href="https://github.com/umutgungorr/RepoLuma/pull/2">
+  <img src="assets/npm-lockfile-review.gif" width="760" alt="Example PR #2 adds hasInstallScript to a fictional dependency. RepoLuma's Actions summary lists node_modules/example-native-addon version 1.0.0 as added.">
+</a>
+
+[GitHub Marketplace](https://github.com/marketplace/actions/repoluma-npm-lockfile-review) · [Example PR](https://github.com/umutgungorr/RepoLuma/pull/2) · [Actions run](https://github.com/umutgungorr/RepoLuma/actions/runs/52854046755)
+
+Add the workflow as `.github/workflows/npm-lockfile-review.yml`. Open a PR that changes your root `package-lock.json`, then open the workflow run summary.
+
+<details>
+<summary><strong>Copy the workflow</strong></summary>
+
+```yaml
+name: Review npm install scripts
+
+on:
+  pull_request:
+    paths:
+      - package-lock.json
+
+permissions:
+  contents: read
+
+jobs:
+  lockfile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: umutgungorr/RepoLuma@41eef8a448c73e32f09c2a2e3e7b2265d4a5ca97 # v0.3.0 lockfile action
+```
+
+[View YAML](examples/npm-lockfile-review.yml) · [Setup and limits](examples/npm-lockfile-review.md)
+
+</details>
+
+## Quick start
+
 <p align="center">
   <a href="https://umutgungorr.github.io/RepoLuma/#results">
     <picture>
@@ -31,14 +79,6 @@
 </p>
 
 In the [sample project](https://umutgungorr.github.io/RepoLuma/#results), `postinstall` calls `setup.js`. That file mentions both an environment variable and a network request. The next question is **what does the request actually send?** RepoLuma tells you where to look. The match alone cannot establish a leak.
-
-## GitHub Action
-
-Copy the [npm lockfile workflow](examples/npm-lockfile-review.yml) into your repository’s `.github/workflows/` directory. Open a pull request that changes `package-lock.json` and check the Actions summary for added or changed dependencies marked with an install script. The Action reads committed lockfiles without installing dependencies.
-
-[Example PR](https://github.com/umutgungorr/RepoLuma/pull/2) · [Actions summary](https://github.com/umutgungorr/RepoLuma/actions/runs/52854046755) · [Setup and limits](examples/npm-lockfile-review.md)
-
-## Quick start
 
 [Open the browser demo](https://umutgungorr.github.io/RepoLuma/) for a sample report or a public GitHub review. To scan a local folder or archive, use Node.js 22.15 or later and run this from a trusted working directory. Replace the last argument with the full path to scan.
 
