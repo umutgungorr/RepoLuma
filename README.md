@@ -4,12 +4,13 @@
 </h1>
 
 <p align="center">
-  Review npm lockfile changes in pull requests. Scan folders and ZIPs locally for install scripts and possible secrets.
+  Use the RepoLuma GitHub Action to see which npm dependencies gained install scripts before you approve a pull request.
 </p>
 
 <p align="center">
   <strong><a href="https://github.com/marketplace/actions/repoluma-npm-lockfile-review">GitHub Marketplace</a></strong> ·
   <a href="#github-action">GitHub Action</a> ·
+  <a href="#quick-start">CLI</a> ·
   <a href="https://umutgungorr.github.io/RepoLuma/lockfile.html">Compare lockfiles</a> ·
   <a href="https://umutgungorr.github.io/RepoLuma/">Browser demo</a> ·
   <a href="https://github.com/umutgungorr/RepoLuma/releases/latest">Download</a> ·
@@ -24,7 +25,9 @@
 
 ## GitHub Action
 
-See what RepoLuma reports when a pull request adds a dependency marked with an install script. The Action compares committed npm lockfiles without installing packages.
+Review the Action summary before approving a PR. RepoLuma compares committed npm lockfiles and lists new or changed dependencies marked with install scripts, including dependencies that gained the marker without a version change. The Action runs without installing packages.
+
+npm 12 skips unapproved dependency install scripts by default and lists the packages it skipped. Approvals live in `allowScripts` in your project’s `package.json`. Use the Action summary to see what changed in the PR before deciding what to approve. [npm 12 install script documentation](https://docs.npmjs.com/cli/v12/commands/npm-install-scripts/)
 
 <a href="https://github.com/umutgungorr/RepoLuma/pull/2">
   <img src="assets/npm-lockfile-review.gif" width="760" alt="Example PR #2 adds hasInstallScript to a fictional dependency. RepoLuma's Actions summary lists node_modules/example-native-addon version 1.0.0 as added.">
@@ -130,6 +133,8 @@ On Windows, double-click **Tara.cmd** for one scan or **Izle.cmd** to watch a fo
 | `pipe` | Read the downloaded script before passing it to a shell. |
 | `secret` | Remove the value before sharing. Revoke and replace any key already exposed. |
 | `binary` | Verify the origin of the compiled file. RepoLuma cannot inspect its behavior. |
+
+The CLI excludes npm’s generated `node_modules/.bin` links and reports other skipped links as incomplete. Recognized compiled files are reported as `binary` even when they exceed the text size limit.
 
 **Watch mode** checks for changes three seconds after each pass. Stop it with Ctrl+C. It cannot pause installation or prevent execution. For a build, run a fresh scan first.
 

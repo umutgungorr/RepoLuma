@@ -22,7 +22,19 @@ const LumaReview = (() => {
     const i = groups.findIndex(re => re.test(file));
     return i < 0 ? Infinity : i + (path.includes('/') ? 5 : 0);
   }
-  function inspect(path, text) {
+  const installHooks = ['preinstall','install','postinstall'];
+  const projectHooks = [...installHooks,'prepublish','preprepare','prepare','postprepare'];
+  const sourceHooks = [...installHooks,'prepare'];
+  function manifestHooks(path, pkg, lockEntry) {
+    if (!/(^|\/)node_modules\//i.test(path)) return projectHooks;
+    const resolved = lockEntry?.resolved ?? pkg?._resolved;
+    const fromGit = /^(?:git[+:]|ssh:|git@|github:|gitlab:|bitbucket:|gist:|[\w.-]+\/[\w.-]+(?:#|$))|^https?:\/\/.+\.git(?:#|$)/i;
+    const fromDirectory = /^(?:file:|\.\.?[\\/]|[a-z]:[\\/]|[\\/])/i;
+    if (lockEntry?.link === true || (typeof resolved === 'string' &&
+      (fromGit.test(resolved) || (fromDirectory.test(resolved) && !/\.(?:tgz|tar\.gz)$/i.test(resolved))))) return sourceHooks;
+    return installHooks;
+  }
+  function inspect(path, text, lockEntry) {
     const findings = [];
     const add = (rule, line, level=1) => findings.push({rule,path,line,level});
     const lines = text.split(/\r?\n/);
@@ -45,7 +57,7 @@ const LumaReview = (() => {
           /^(?:https?:|git[+:]|github:|gitlab:|file:|bitbucket:|[\w.-]+\/[\w.-]+)/i.test(v));
         if (external) {add('external',first(new RegExp('"'+group+'"\\s*:')));break;}
       }
-      for (const key of ['preinstall','install','postinstall','prepublish','preprepare','prepare','postprepare']) {
+      for (const key of manifestHooks(path,pkg,lockEntry)) {
         if (typeof hooks?.[key] === 'string' && hooks[key].trim()) {
           add('hook',first(new RegExp('"'+key+'"\\s*:')));
           break;

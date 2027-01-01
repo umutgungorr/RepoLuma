@@ -46,17 +46,60 @@ test('corrupt, large and unsafe archive entries produce incomplete status',t=>{
 test('manifests, lockfiles and installed packages are checked',async t=>{
   const dir=fixture(t);
   const pkg={dependencies:{other:'https://example.invalid/test.tgz'}};
-  const lock={packages:{'node_modules/demo':{hasInstallScript:true}}};
+  const lock={packages:{
+    'node_modules/demo':{resolved:'https://registry.npmjs.org/demo/-/demo-1.0.0.tgz',hasInstallScript:true},
+    'node_modules/source':{resolved:'git+https://example.invalid/source.git#a'},
+    'node_modules/demo/node_modules/local':{resolved:'file:../local'}
+  }};
   const script=JSON.stringify({scripts:{prepare:'echo example'}});
-  fs.mkdirSync(path.join(dir,'node_modules/demo'),{recursive:true});
   fs.writeFileSync(path.join(dir,'package.json'),JSON.stringify(pkg));
-  fs.writeFileSync(path.join(dir,'package-lock.json'),JSON.stringify(lock));
-  fs.writeFileSync(path.join(dir,'node_modules/demo/package.json'),script);
-  const {report}=scan(dir);
-  assert.deepEqual(report.findings.map(f=>f.rule).sort(),['external','hook','lockHook']);
+  const lockPath=path.join(dir,'package-lock.json');
+  fs.writeFileSync(lockPath,JSON.stringify(lock));
+  for(const location of Object.keys(lock.packages)) {
+    fs.mkdirSync(path.join(dir,location),{recursive:true});
+    fs.writeFileSync(path.join(dir,location,'package.json'),script);
+  }
+  const {report,cache}=scan(dir);
+  assert.deepEqual(report.findings.map(f=>f.rule).sort(),['external','hook','hook','lockHook']);
+  assert.deepEqual(report.findings.filter(f=>f.rule==='hook').map(f=>f.path).sort(),
+    ['node_modules/demo/node_modules/local/package.json','node_modules/source/package.json']);
   assert.equal(report.findings.find(f=>f.rule==='lockHook').dependency,'node_modules/demo');
+  lock.packages['node_modules/source'].resolved='https://registry.npmjs.org/source/-/source-1.0.0.tgz';
+  fs.writeFileSync(lockPath,JSON.stringify(lock));
+  assert.deepEqual(scan(dir,cache).report.findings.filter(f=>f.rule==='hook').map(f=>f.path),
+    ['node_modules/demo/node_modules/local/package.json']);
   const offline=await local([new File([script],'package.json')]);
   assert.equal(offline.findings[0].rule,'hook');
+});
+test('npm bin links are excluded without following their targets',t=>{
+  const dir=fixture(t),outside=fixture(t);
+  const modules=path.join(dir,'node_modules'),bin=path.join(modules,'.bin');
+  fs.mkdirSync(modules);
+  fs.writeFileSync(path.join(outside,'package.json'),JSON.stringify({scripts:{install:'echo outside'}}));
+  const linkType=process.platform==='win32'?'junction':'dir';
+  fs.symlinkSync(outside,bin,linkType);
+  assert.deepEqual(scan(dir).report,{checked:0,ignored:1,incomplete:false,code:0,findings:[]});
+  fs.unlinkSync(bin);
+  fs.mkdirSync(bin);
+  fs.symlinkSync(outside,path.join(bin,'demo'),linkType);
+  assert.equal(scan(dir).report.ignored,1);
+  fs.symlinkSync(outside,path.join(modules,'linked-package'),linkType);
+  const {report}=scan(dir);
+  assert.equal(report.code,2);
+  assert.deepEqual(report.findings.map(f=>[f.path,f.rule]),[['node_modules/linked-package','link']]);
+});
+test('oversized compiled files keep the binary finding and oversized text is incomplete',t=>{
+  const dir=fixture(t),pkg=path.join(dir,'node_modules/@esbuild/win32-x64');
+  fs.mkdirSync(pkg,{recursive:true});
+  fs.writeFileSync(path.join(pkg,'esbuild.exe'),Buffer.alloc(2097153));
+  const {report}=scan(dir);
+  assert.equal(report.code,1);
+  assert.equal(report.checked,0);
+  assert.deepEqual(report.findings.map(f=>f.rule),['binary']);
+  fs.writeFileSync(path.join(pkg,'large.js'),Buffer.alloc(2097153));
+  const incomplete=scan(dir).report;
+  assert.equal(incomplete.code,2);
+  assert.deepEqual(incomplete.findings.map(f=>f.rule),['binary','size']);
 });
 test('CLI status and privacy',t=>{
   const dir=fixture(t), file=path.join(dir,'a.txt');

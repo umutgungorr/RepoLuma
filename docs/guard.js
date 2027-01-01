@@ -7,7 +7,8 @@ const LumaGuard = (() => {
     ['service', /\b(?:sk-(?:[a-z]+-)?[a-z0-9_-]{20,}|[sr]k_(?:live|test)_[a-z0-9]{16,}|AIza[\w-]{32,}|(?:AKIA|ASIA)[A-Z0-9]{16}|xox[baprs]-[\w-]{16,})/i],
     ['auth', /\bBearer[ \t]+[a-z0-9._~+\/=-]{14,}|\beyJ[\w-]{8,}\.eyJ[\w-]{8,}\.[\w-]{12,}/i],
     ['url', /\b[a-z][\w+.-]{1,22}:\/\/[^\s/:@]{1,160}:[^\s/@]{4,512}@/i],
-    ['assignment', /(?:^|[^a-z0-9])(?:[\w.-]{0,60}[_-])?(?:api[_-]?key|access[_-]?key(?:[_-]?id)?|(?:access|auth|refresh)?[_-]?token|client[_-]?secret|secret(?:[_-]?key)?|password|passwd|pwd|_authToken)["']?[ \t]{0,64}[:=][ \t]{0,64}["'\x60]?(?!(?:process\.env\.|import\.meta\.env\.|os\.(?:getenv|environ)|env\.|YOUR_[A-Z_]+(?:\s|["']|$)|REDACTED(?:\s|["']|$)))[a-z0-9_+./=@!%&:-]{8,}/im]
+    // An unquoted function call is an expression, while quoted values can still be secrets.
+    ['assignment', /(?:^|[^a-z0-9])(?:[\w.-]{0,60}[_-])?(?:api[_-]?key|access[_-]?key(?:[_-]?id)?|(?:access|auth|refresh)?[_-]?token|client[_-]?secret|secret(?:[_-]?key)?|password|passwd|pwd|_authToken)["']?[ \t]{0,64}[:=][ \t]{0,64}(?!(?:[a-z_$][\w$]*\.)*[a-z_$][\w$]*[ \t]*\()["'\x60]?(?!(?:process\.env\.|import\.meta\.env\.|os\.(?:getenv|environ)|env\.|YOUR_[A-Z_]+(?:\s|["']|$)|REDACTED(?:\s|["']|$)))[a-z0-9_+./=@!%&:-]{8,}/im]
   ];
   function detect(text) {
     if (typeof text !== 'string') return null;

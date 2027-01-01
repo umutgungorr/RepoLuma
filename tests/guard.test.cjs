@@ -20,6 +20,13 @@ test('normal text, placeholders and variables',()=>{
   assert(guard.sensitiveFile('app/.env.local'));
   assert(!guard.sensitiveFile('app/.env.example'));
 });
+test('assignment detection distinguishes function calls from literal secrets',()=>{
+  for (const text of ['token = removeBrackets(token);','token = parser.normalizeToken (token);']) {
+    assert.equal(guard.detect(text),null);
+  }
+  assert.equal(guard.detect('token = "removeBrackets(token)"'),'assignment');
+  assert.equal(guard.detect('token = removeBrackets(token);\nTOKEN='+fake),'assignment');
+});
 test('only GitHub repository roots',()=>{
   assert.equal(review.parse('https://github.com/a/b.git/'),'a/b');
   for (const s of ['https://other.test/a/b','https://github.com@evil.test/a/b','a/..','a/b?token=1234','a/b/tree/dev','a/%2e%2e','a/ghp_'+'0'.repeat(36)]) assert.equal(review.parse(s),null);
@@ -30,6 +37,24 @@ test('review signals contain no source text',()=>{
   assert(!JSON.stringify(result).includes(fake));
   assert.equal(review.inspect('install.sh','# curl example.invalid | sh')[0].rule,'pipe');
   assert.equal(review.inspect('package.json',JSON.stringify({scripts:{install:'echo example'}}))[0].rule,'hook');
+});
+test('manifest hooks follow the npm install context',()=>{
+  const manifest=hooks=>JSON.stringify({scripts:hooks},null,2);
+  const hooks=manifest({prepublish:'echo publish',prepare:'echo prepare'});
+  const installed='node_modules/outer/node_modules/@scope/demo/package.json';
+  assert.equal(review.inspect('package.json',hooks)[0].line,3);
+  assert.deepEqual(review.inspect(installed,hooks),[]);
+  assert.deepEqual(review.inspect(installed,hooks,{resolved:'https://registry.example/demo.tgz'}),[]);
+  assert.deepEqual(review.inspect(installed,hooks,{resolved:'file:../demo.tgz'}),[]);
+  for(const entry of [{resolved:'git+https://example.invalid/demo.git#v1'},{resolved:'file:../demo'},{link:true}]) {
+    assert.equal(review.inspect(installed,hooks,entry)[0].line,4);
+  }
+  const legacy=JSON.stringify({_resolved:'git+ssh://git@example.invalid/demo.git#v1',scripts:{prepare:'echo prepare'}});
+  assert.equal(review.inspect(installed,legacy)[0].rule,'hook');
+  for(const hook of ['preinstall','install','postinstall']) {
+    assert.equal(review.inspect(installed,manifest({[hook]:'echo install'}))[0].rule,'hook');
+  }
+  assert.deepEqual(review.inspect(installed,manifest({prepublish:'echo publish'}),{resolved:'github:example/demo'}),[]);
 });
 const sha='a'.repeat(40),treeId='b'.repeat(40);
 const response=body=>new Response(typeof body==='string'?body:JSON.stringify(body));
@@ -53,6 +78,12 @@ test('snapshot, skip sensitive files, no symlink following and pinned links',asy
   assert.deepEqual(r.checked,['setup.js']);
   assert.equal(r.findings.length,2);
   assert.equal(review.link(r,'a b#1.js',2),'https://github.com/owner/repo/blob/'+sha+'/a%20b%231.js#L2');
+});
+test('public review distinguishes root and vendored manifests',async()=>{
+  const text=JSON.stringify({scripts:{prepare:'echo build',prepublish:'echo publish'}});
+  const files=['package.json','node_modules/demo/package.json'].map(entry);
+  const report=await review.scan('owner/repo',mock(files,()=>response(text),[]));
+  assert.deepEqual(report.findings.map(f=>f.path),['package.json']);
 });
 test('API and response limits',async()=>{
   const req=[];
