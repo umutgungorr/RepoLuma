@@ -35,7 +35,13 @@ npm 12 skips unapproved dependency install scripts by default and lists the pack
 
 [GitHub Marketplace](https://github.com/marketplace/actions/repoluma-npm-lockfile-review) · [Example PR](https://github.com/umutgungorr/RepoLuma/pull/2) · [Actions run](https://github.com/umutgungorr/RepoLuma/actions/runs/52854046755)
 
-Add the workflow as `.github/workflows/npm-lockfile-review.yml`. Open a PR that changes your root `package-lock.json`, then open the workflow run summary.
+If your PR workflow already checks out full Git history and sets up Node.js 22.15 or later, add the RepoLuma step.
+
+```yaml
+- uses: umutgungorr/RepoLuma@17e546c649434ae026d20d19b8e1552ab320bc99 # v0.4.0
+```
+
+For a new workflow, save the example below as `.github/workflows/npm-lockfile-review.yml`. Open a PR that changes your root `package-lock.json`, then open the workflow run summary.
 
 <details>
 <summary><strong>Copy the workflow</strong></summary>
@@ -84,6 +90,8 @@ jobs:
 
 In the [sample project](https://umutgungorr.github.io/RepoLuma/#results), `postinstall` calls `setup.js`. That file mentions both an environment variable and a network request. The next question is **what does the request actually send?** RepoLuma tells you where to look. The match alone cannot establish a leak.
 
+See before-and-after CLI results from ten npm projects and an Express/Axios/esbuild reference install. [Scan benchmark](docs/scan-benchmark.md)
+
 [Open the browser demo](https://umutgungorr.github.io/RepoLuma/) for a sample report or a public GitHub review. To scan a local folder or archive, use Node.js 22.15 or later and run this from a trusted working directory. Replace the last argument with the full path to scan.
 
 ```sh
@@ -103,14 +111,15 @@ cd RepoLuma
 node cli.cjs scan tests/guard.test.cjs
 ```
 
-The first scan uses a test file included in this repository. Expect exit code `1` and two findings.
+The first scan uses a test fixture with synthetic inputs. Expect exit code `1` and these findings.
 
 ```text
+[secret] guard.test.cjs
 [network] guard.test.cjs:18
-[pipe] guard.test.cjs:31
+[pipe] guard.test.cjs:38
 ```
 
-Look at [line 31](tests/guard.test.cjs#L31). The flagged command is a string in a test. Comments and examples can trigger the same rules as executable code.
+The flagged command is a string in a test. Comments and examples can trigger the same rules as executable code. [Test fixture](tests/guard.test.cjs#L38)
 
 </details>
 
