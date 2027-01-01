@@ -95,10 +95,17 @@ See before-and-after CLI results from ten npm projects and an Express/Axios/esbu
 [Open the browser demo](https://umutgungorr.github.io/RepoLuma/) for a sample report or a public GitHub review. To scan a local folder or archive, use Node.js 22.15 or later and run this from a trusted working directory. Replace the last argument with the full path to scan.
 
 ```sh
-npx --yes --ignore-scripts https://github.com/umutgungorr/RepoLuma/releases/download/v0.4.0/repoluma-0.4.0.tgz scan "/path/to/project"
+npx repoluma scan "/path/to/project"
 ```
 
-This downloads a fixed GitHub release into npm’s cache and runs the scanner. It adds nothing to the target project’s dependencies. Use `npx.cmd` on Windows if PowerShell blocks `npx`.
+This runs RepoLuma from npm without adding it to the target project's dependencies. Use `npx.cmd` on Windows if PowerShell blocks `npx`.
+
+<details>
+<summary><strong>Use a fixed release</strong></summary>
+
+Pin the npm version with `npx repoluma@0.4.1 scan "/path/to/project"`. The earlier v0.4.0 build is also available as a fixed [GitHub release archive](https://github.com/umutgungorr/RepoLuma/releases/tag/v0.4.0).
+
+</details>
 
 <details>
 <summary><strong>Run from source or use the CLI offline</strong></summary>
