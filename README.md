@@ -10,6 +10,7 @@
 <p align="center">
   <strong><a href="https://github.com/marketplace/actions/repoluma-npm-lockfile-review">GitHub Marketplace</a></strong> ·
   <a href="#github-action">GitHub Action</a> ·
+  <a href="https://umutgungorr.github.io/RepoLuma/lockfile.html">Compare lockfiles</a> ·
   <a href="https://umutgungorr.github.io/RepoLuma/">Browser demo</a> ·
   <a href="https://github.com/umutgungorr/RepoLuma/releases/latest">Download</a> ·
   <a href="KURULUM.md">Türkçe</a>
@@ -60,7 +61,7 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - uses: umutgungorr/RepoLuma@41eef8a448c73e32f09c2a2e3e7b2265d4a5ca97 # v0.3.0 lockfile action
+      - uses: umutgungorr/RepoLuma@17e546c649434ae026d20d19b8e1552ab320bc99 # v0.4.0 lockfile action
 ```
 
 [View YAML](examples/npm-lockfile-review.yml) · [Setup and limits](examples/npm-lockfile-review.md)
@@ -83,7 +84,7 @@ In the [sample project](https://umutgungorr.github.io/RepoLuma/#results), `posti
 [Open the browser demo](https://umutgungorr.github.io/RepoLuma/) for a sample report or a public GitHub review. To scan a local folder or archive, use Node.js 22.15 or later and run this from a trusted working directory. Replace the last argument with the full path to scan.
 
 ```sh
-npx --yes --ignore-scripts https://github.com/umutgungorr/RepoLuma/releases/download/v0.3.0/repoluma-0.3.0.tgz scan "/path/to/project"
+npx --yes --ignore-scripts https://github.com/umutgungorr/RepoLuma/releases/download/v0.4.0/repoluma-0.4.0.tgz scan "/path/to/project"
 ```
 
 This downloads a fixed GitHub release into npm’s cache and runs the scanner. It adds nothing to the target project’s dependencies. Use `npx.cmd` on Windows if PowerShell blocks `npx`.

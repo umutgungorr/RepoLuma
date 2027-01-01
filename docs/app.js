@@ -21,6 +21,7 @@ const labels={
  intro:['Bir GitHub projesinde hangi komutların çalışabileceğini ve API anahtarlarının nerede risk altında olabileceğini gör.','See what a GitHub project might run and where your API keys could be at risk.'],
  scope:['Açık depolar · Varsayılan dal · En fazla 8 dosya','Public repos · Default branch · Up to 8 files'],
  example:['Örnek rapor','Sample report'],
+ lockfile:['Kilit dosyalarını karşılaştır','Compare lockfiles'],
  repo:['GitHub adresi veya sahip/depo','GitHub URL or owner/repo'],
  scan:['İncele','Review'], cancel:['Durdur','Cancel'], busy:['Dosyalar okunuyor…','Reading files…'],
  on:['Bu sekmede yapıştırma koruması açık','Paste guard is active on this tab'],

@@ -6,7 +6,7 @@
   "license": "MIT",
   "engines": {"node": ">=22.15.0"},
   "bin": {"repoluma": "cli.cjs"},
-  "files": ["cli.cjs", "lib/*.cjs", "docs/guard.js", "docs/review.js"],
+  "files": ["cli.cjs", "lib/*.cjs", "docs/guard.js", "docs/review.js", "docs/lock-diff.js"],
   "scripts": {"test": "node --test tests/*.test.cjs"},
   "repository": "github:umutgungorr/RepoLuma"
 }

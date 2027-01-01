@@ -57,6 +57,37 @@ input::placeholder{color:var(--muted);opacity:1}
 .github-link{display:inline-flex;align-items:center;padding:var(--s) var(--m);margin-right:var(--m);font-size:var(--sm);font-weight:650;text-decoration:none}
 .github-link:hover{text-decoration:underline}
 .popup .github-link{display:none}
+.popup .lockfile-link{display:none}
+.lockfile-link{display:inline-flex;align-items:center;padding:var(--s) var(--m);font-weight:650}
+.lockfile-page .brand{color:var(--text);text-decoration:none}
+.lockfile-page main{padding-bottom:var(--double)}
+.lockfile-intro{padding:var(--double) 0 var(--xlGap)}
+.lockfile-intro p{max-width:54ch}
+.lockfile-panel{border:var(--stroke) solid var(--line);background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow)}
+#lockfile-form{padding:var(--g)}
+.lockfile-files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--l)}
+.lockfile-files label{min-width:0;font-size:var(--sm);font-weight:650}
+.lockfile-files input{display:block;width:100%;margin-top:var(--m);height:auto;padding:var(--m);border:var(--stroke) solid var(--line);border-radius:var(--inner);font:var(--sm) var(--font)}
+.lockfile-files input:focus-visible{outline:var(--outline) solid var(--focus);outline-offset:var(--s)}
+.lockfile-actions{display:flex;flex-wrap:wrap;gap:var(--m);margin-top:var(--g)}
+.lockfile-actions button{min-height:2.75rem}
+#lockfile-help{margin:var(--l) 0 0;padding:0}
+.lockfile-status:not(.sr){padding:var(--l);margin-top:var(--g);border-radius:var(--inner);background:var(--info)}
+.lockfile-report{margin-top:var(--xlGap);overflow-wrap:anywhere}
+.lockfile-report-header,.lockfile-section{padding:var(--g)}
+.lockfile-section{border-top:var(--stroke) solid var(--line)}
+.lockfile-section h3{font-size:var(--base);margin:0 0 var(--m)}
+.lockfile-section table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:var(--sm);text-align:left}
+.lockfile-section th,.lockfile-section td{padding:var(--m);border-bottom:var(--stroke) solid var(--line);vertical-align:top}
+.lockfile-section th{color:var(--muted);font-weight:650;background:var(--bg)}
+.lockfile-section th:first-child{width:48%}
+.lockfile-section td:first-child{font-family:var(--mono)}
+.lockfile-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(5rem,1fr));gap:var(--m);margin:0}
+.lockfile-stats div{padding:var(--m) var(--l);border:var(--stroke) solid var(--line);border-radius:var(--inner)}
+.lockfile-stats dt,.lockfile-note{font-size:var(--sm);color:var(--muted)}
+.lockfile-stats dd{margin:0;font:650 var(--xl) var(--mono)}
+.lockfile-note{margin-top:var(--m)}
+@media(max-width:32rem){.lockfile-files{grid-template-columns:1fr}}
 @media(max-width:23rem){.nav{flex-wrap:wrap}.github-link{margin:0;padding-inline:var(--s)}.brand{font-size:var(--base)}}
 #example,#local{flex:none;font-size:var(--xs)}
 .popup #local{display:none}
