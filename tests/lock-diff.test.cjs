@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
+const vm = require('node:vm');
 const {execFileSync, spawnSync} = require('node:child_process');
 const {compareLocks} = require('../lib/lock-diff.cjs');
 const {run} = require('../lib/lock-action.cjs');
@@ -127,6 +128,18 @@ test('new install flags take precedence when the detailed summary reaches its ro
   assert.deepEqual(report.findings[0], {path:'node_modules/z-new-hook', version:'1.0.1', reason:'hook added'});
   assert.equal(report.total, 201);
   assert.equal(report.omitted, 1);
+});
+
+test('the browser and Node load the same lockfile comparison', () => {
+  const browser = vm.createContext({TextDecoder, URL});
+  for (const file of ['guard.js', 'lock-diff.js']) {
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'docs', file), 'utf8'), browser);
+  }
+  const browserCompare = vm.runInContext('LumaLockDiff.compareLocks', browser);
+  const before = lock({'node_modules/core':{version:'1.0.0'}}, 2);
+  const after = lock({'node_modules/core':installed('1.1.0'), 'node_modules/addon':{version:'2.0.0'}});
+  const flags = {detailed: true};
+  assert.deepEqual(JSON.parse(JSON.stringify(browserCompare(before, after, flags))), compareLocks(before, after, flags));
 });
 
 test('lock-diff CLI handles added and removed lockfiles and rejects invalid input', t => {

@@ -18,7 +18,7 @@ Bu örnekte `postinstall` komutu `setup.js` dosyasını çağırıyor. Dosyada h
 Node.js 22.15 veya üstü kuruluysa güvendiğin bir klasörde terminal aç. Son argümana incelemek istediğin proje, dosya veya ZIP’in tam yolunu yaz.
 
 ```powershell
-npx.cmd --yes --ignore-scripts https://github.com/umutgungorr/RepoLuma/releases/download/v0.3.0/repoluma-0.3.0.tgz scan "C:\Projeler\uygulamam" --tr
+npx.cmd --yes --ignore-scripts https://github.com/umutgungorr/RepoLuma/releases/download/v0.4.0/repoluma-0.4.0.tgz scan "C:\Projeler\uygulamam" --tr
 ```
 
 macOS ve Linux’ta `npx.cmd` yerine `npx` kullan. Komut, RepoLuma’nın belirtilen sürümünü GitHub’dan npm önbelleğine indirir. Hedef projeye bağımlılık eklemez.

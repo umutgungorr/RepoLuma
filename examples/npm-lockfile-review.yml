@@ -21,4 +21,4 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - uses: umutgungorr/RepoLuma@41eef8a448c73e32f09c2a2e3e7b2265d4a5ca97 # v0.3.0 lockfile action
+      - uses: umutgungorr/RepoLuma@17e546c649434ae026d20d19b8e1552ab320bc99 # v0.4.0 lockfile action

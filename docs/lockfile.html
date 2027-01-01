@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Compare two npm lockfiles in your browser and preview the RepoLuma GitHub Actions summary.">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Compare npm lockfiles · RepoLuma</title>
+<link rel="icon" href="icons/32.png">
+<link rel="stylesheet" href="app.css">
+<script defer src="guard.js"></script>
+<script defer src="lock-diff.js"></script>
+<script defer src="lockfile-preview.js"></script>
+</head>
+<body class="lockfile-page">
+<header><div class="wrap nav">
+  <a class="brand" href="./"><img src="icons/32.png" width="32" height="32" alt="">RepoLuma</a>
+  <div class="options">
+    <a class="github-link" href="https://github.com/umutgungorr/RepoLuma#github-action" data-copy="workflow">GitHub Action</a>
+    <button id="language" type="button" lang="tr">Türkçe</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <section class="lockfile-intro">
+    <h1 data-copy="title">Compare npm lockfiles</h1>
+    <p data-copy="intro">Choose a baseline and a proposed lockfile to preview the RepoLuma GitHub Actions summary.</p>
+  </section>
+  <form id="lockfile-form" class="lockfile-panel">
+    <div class="lockfile-files">
+      <label><span data-copy="baseline">Baseline lockfile</span>
+        <input id="lockfile-before" type="file" accept=".json,application/json" aria-describedby="lockfile-help" required>
+      </label>
+      <label><span data-copy="proposed">Proposed lockfile</span>
+        <input id="lockfile-after" type="file" accept=".json,application/json" aria-describedby="lockfile-help" required>
+      </label>
+    </div>
+    <div class="lockfile-actions">
+      <button id="lockfile-compare" type="submit" class="primary" data-copy="compare">Compare files</button>
+      <button id="lockfile-example" type="button" class="outline" data-copy="example">Use example files</button>
+    </div>
+    <p id="lockfile-help" class="hint" data-copy="help">npm lockfile versions 2 and 3, up to 8 MiB per file. Files stay on this device.</p>
+  </form>
+  <p id="lockfile-status" role="status" aria-atomic="true" class="lockfile-status sr"></p>
+  <section id="lockfile-report" class="lockfile-panel lockfile-report" tabindex="-1" aria-labelledby="lockfile-report-title" hidden></section>
+  <noscript>Enable JavaScript to compare lockfiles on this device.</noscript>
+</main>
+</body>
+</html>
