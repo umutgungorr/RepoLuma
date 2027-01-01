@@ -14,7 +14,7 @@ The workflow reads committed lockfiles without installing dependencies or runnin
 
 The Action on `main` puts newly flagged install scripts first. It also lists download hostname changes and integrity changes where the package version stayed the same. Host rows show the previous and proposed hostnames. The summary keeps full download URLs and integrity values private. The pinned v0.3.0 workflow reports install-script entries.
 
-The footer counts patch, minor and major upgrades between stable versions at the same installed path. Other version changes include downgrades and prereleases. A change from lockfile version 2 to 3, or from 3 to 2, appears below the counts. The `findings` output and `fail-on-findings` refer to install-script entries.
+The footer counts new installed package paths, including packages without install scripts. A workspace directory record is separate from its installed link, so only the installed path counts as an addition. Patch, minor and major count upgrades between stable versions at an existing path. Other version changes include downgrades and prereleases. A change from lockfile version 2 to 3, or from 3 to 2, appears below the counts. The `findings` output and `fail-on-findings` refer to install-script entries.
 
 ## Configuration
 

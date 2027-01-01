@@ -95,13 +95,17 @@ test('detailed review compares hosts, same-version integrity and stable version 
     'node_modules/minor': {version:'1.3.0'},
     'node_modules/major': {version:'2.0.0'},
     'node_modules/downgrade': {version:'1.9.9'},
-    'node_modules/prerelease': {version:'1.1.0-beta.1'}
+    'node_modules/prerelease': {version:'1.1.0-beta.1'},
+    'packages/new-workspace': {version:'1.0.0'},
+    'node_modules/new-workspace': {resolved:'packages/new-workspace', link:true},
+    'packages/new-workspace/node_modules/new-library': {version:'1.0.0'}
   });
   const report = compareLocks(before, after, {detailed:true});
   assert.deepEqual(report, {
     total:0, findings:[], omitted:0,
     review:{
       lockfileVersion:{before:2, after:3},
+      addedPackages:2,
       versions:{patch:1, minor:1, major:1, other:2},
       sources:{total:1, entries:[
         {path:'node_modules/host-and-hash', before:'registry.npmjs.org', after:'packages.example.invalid'}
@@ -154,6 +158,7 @@ test('GitHub action reads committed blobs even if the working copy differs', t =
   const base=git('rev-parse','HEAD');
   fs.writeFileSync(file,lock({
     'node_modules/test-addon':installed(),
+    'node_modules/new-library':{version:'1.0.0'},
     'node_modules/existing': {version:'1.0.0', resolved:'https://packages.example.invalid/package', integrity:'new-hash'}
   }));
   git('add','package-lock.json');
@@ -170,6 +175,7 @@ test('GitHub action reads committed blobs even if the working copy differs', t =
   assert.match(markdown,/node_modules\/existing \| registry\.npmjs\.org \| packages\.example\.invalid/);
   assert.match(markdown,/### Integrity changes at the same version[\s\S]*node_modules\/existing \| 1\.0\.0/);
   assert.match(markdown,/Lockfile version: 2 → 3/);
+  assert.match(markdown,/Added: 2 · Patch: 0 · Minor: 0 · Major: 0 · Other: 0/);
   assert.doesNotMatch(markdown, /https:\/\/|old-hash|new-hash/);
   assert.equal(fs.readFileSync(output,'utf8'),'findings=1\n');
   assert.equal(run({...env,REPOLUMA_FAIL_ON_FINDINGS:'true'}),1);
